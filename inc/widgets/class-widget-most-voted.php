@@ -48,7 +48,7 @@ class HMN_CP_Widget_Most_Voted extends \WP_Widget {
 	public function update( $new_instance, $old_instance ) {
 
 		$instance           = $old_instance;
-		$instance['title']  = strip_tags( $new_instance['title'] );
+		$instance['title']  = wp_strip_all_tags( $new_instance['title'] );
 		$instance['number'] = absint( $new_instance['number'] );
 		$this->flush_widget_cache();
 
@@ -98,7 +98,7 @@ class HMN_CP_Widget_Most_Voted extends \WP_Widget {
 		}
 
 		$hmn_cp_plugin = HMN_Comment_Popularity::get_instance();
-		$comments = $hmn_cp_plugin->get_comments_sorted_by_weight( false, array( 'number' => $number, 'echo' => false ) );
+		$comments = $hmn_cp_plugin->get_comments_sorted_by_weight( array( 'number' => $number, 'echo' => false ), false );
 
 		$output .= $args['before_widget'];
 		if ( $title ) {
