@@ -2,3 +2,4 @@ node_modules
 build
 .idea
 inc/lib
+.claude/settings.local.json
