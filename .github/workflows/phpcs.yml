@@ -1,0 +1,27 @@
+name: PHPCS
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+jobs:
+  wpcs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+          tools: composer
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --ignore-platform-reqs
+
+      - name: Run PHPCS
+        run: ./inc/lib/bin/phpcs --standard=phpcs.xml.dist
