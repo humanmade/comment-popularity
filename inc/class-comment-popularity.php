@@ -98,6 +98,7 @@ class HMN_Comment_Popularity {
 
 	public function styles() {
 		$styles = '<style>.comment-weight-container .upvote a, .comment-weight-container .downvote a, .comment-weight-container span.upvote, .comment-weight-container span.downvote {color:red !important;}</style>';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered CSS output is intentionally emitted as HTML.
 		echo apply_filters( 'hmn_cp_inline_styles', $styles );
 	}
 
@@ -199,7 +200,7 @@ class HMN_Comment_Popularity {
 		if ( ! current_user_can( 'activate_plugins' ) || version_compare( $wp_version, self::HMN_CP_REQUIRED_WP_VERSION, '<' ) ) {
 			deactivate_plugins( plugin_basename( __FILE__ ) );
 			/* translators: the plugin version number */
-			wp_die( sprintf( __( 'This plugin requires WordPress version %s. Sorry about that.', 'comment-popularity' ), self::HMN_CP_REQUIRED_WP_VERSION ), 'Comment Popularity', array( 'back_link' => true ) );
+			wp_die( sprintf( esc_html__( 'This plugin requires WordPress version %s. Sorry about that.', 'comment-popularity' ), esc_html( self::HMN_CP_REQUIRED_WP_VERSION ) ), 'Comment Popularity', array( 'back_link' => true ) );
 		}
 
 		self::set_permissions();
@@ -365,6 +366,7 @@ class HMN_Comment_Popularity {
 			'vote_type'         => array_key_exists( $comment_id, $comment_ids_voted_on ) ? $comment_ids_voted_on[ $comment_id ] : '',
 		);
 
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Twig template handles output escaping.
 		echo $this->twig->render( 'voting-system.html', $vars );
 	}
 
@@ -500,11 +502,25 @@ class HMN_Comment_Popularity {
 
 		check_ajax_referer( 'hmn_vote_submit', 'hmn_vote_nonce' );
 
-		$comment_id = absint( $_POST['comment_id'] );
+		$comment_id = 0;
+		if ( isset( $_POST['comment_id'] ) ) {
+			$comment_id = absint( wp_unslash( $_POST['comment_id'] ) );
+		}
 
-		$vote = $_POST['vote'];
+		$vote = '';
+		if ( isset( $_POST['vote'] ) ) {
+			$vote = sanitize_key( wp_unslash( $_POST['vote'] ) );
+		}
 
-		if ( ! in_array( $vote, array( 'upvote', 'downvote', 'undo' ) ) ) {
+		if ( 0 === $comment_id ) {
+			wp_send_json_error( $this->send_error( 'invalid_comment_id', __( 'Invalid comment ID', 'comment-popularity' ), 0 ) );
+		}
+
+		if ( ! ( $this->get_visitor() instanceof HMN_CP_Visitor ) ) {
+			wp_send_json_error( $this->send_error( 'invalid_visitor', __( 'Voting is unavailable for this user', 'comment-popularity' ), $comment_id ) );
+		}
+
+		if ( ! in_array( $vote, array( 'upvote', 'downvote', 'undo' ), true ) ) {
 
 			$return = array(
 				'error_code'    => 'invalid_action',
