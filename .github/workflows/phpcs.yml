@@ -24,4 +24,4 @@ jobs:
         run: composer install --no-interaction --prefer-dist --ignore-platform-reqs
 
       - name: Run PHPCS
-        run: ./inc/lib/bin/phpcs --standard=phpcs.xml.dist
+        run: ./inc/lib/bin/phpcs --standard=WordPress --extensions=php comment-popularity.php admin inc uninstall.php
