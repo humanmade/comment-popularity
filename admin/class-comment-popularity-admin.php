@@ -37,7 +37,6 @@ class HMN_Comment_Popularity_Admin {
 		}
 
 		return self::$instance;
-
 	}
 
 	/**
@@ -58,15 +57,27 @@ class HMN_Comment_Popularity_Admin {
 
 		if ( is_multisite() ) {
 			$blog_id = get_current_blog_id();
-			$prefs = get_blog_option( $blog_id, 'comment_popularity_prefs', array( 'default_expert_karma' => 0, 'ranking_mode' => 'karma' ) );
+			$prefs   = get_blog_option(
+				$blog_id,
+				'comment_popularity_prefs',
+				array(
+					'default_expert_karma' => 0,
+					'ranking_mode'         => 'karma',
+				)
+			);
 		} else {
-			$prefs = get_option( 'comment_popularity_prefs', array( 'default_expert_karma' => 0, 'ranking_mode' => 'karma' ) );
+			$prefs = get_option(
+				'comment_popularity_prefs',
+				array(
+					'default_expert_karma' => 0,
+					'ranking_mode'         => 'karma',
+				)
+			);
 		}
 
 		$default_expert_karma = array_key_exists( 'default_expert_karma', $prefs ) ? $prefs['default_expert_karma'] : 0;
 
 		echo '<input class="small-text" id="default_expert_karma" name="comment_popularity_prefs[default_expert_karma]" placeholder="' . esc_attr_e( 'Enter value', 'comment-popularity' ) . '" type="number" min="0" max="" step="1" value="' . esc_attr( $default_expert_karma ) . '" />';
-
 	}
 
 	/**
@@ -76,9 +87,22 @@ class HMN_Comment_Popularity_Admin {
 
 		if ( is_multisite() ) {
 			$blog_id = get_current_blog_id();
-			$prefs = get_blog_option( $blog_id, 'comment_popularity_prefs', array( 'default_expert_karma' => 0, 'ranking_mode' => 'karma' ) );
+			$prefs   = get_blog_option(
+				$blog_id,
+				'comment_popularity_prefs',
+				array(
+					'default_expert_karma' => 0,
+					'ranking_mode'         => 'karma',
+				)
+			);
 		} else {
-			$prefs = get_option( 'comment_popularity_prefs', array( 'default_expert_karma' => 0, 'ranking_mode' => 'karma' ) );
+			$prefs = get_option(
+				'comment_popularity_prefs',
+				array(
+					'default_expert_karma' => 0,
+					'ranking_mode'         => 'karma',
+				)
+			);
 		}
 
 		$ranking_mode = array_key_exists( 'ranking_mode', $prefs ) ? $prefs['ranking_mode'] : 'karma';
@@ -103,7 +127,7 @@ class HMN_Comment_Popularity_Admin {
 		$valid = array();
 
 		$valid['default_expert_karma'] = isset( $input['default_expert_karma'] ) ? absint( $input['default_expert_karma'] ) : 0;
-		$valid['ranking_mode'] = ( isset( $input['ranking_mode'] ) && in_array( $input['ranking_mode'], array( 'karma', 'wilson' ), true ) ) ? $input['ranking_mode'] : 'karma';
+		$valid['ranking_mode']         = ( isset( $input['ranking_mode'] ) && in_array( $input['ranking_mode'], array( 'karma', 'wilson' ), true ) ) ? $input['ranking_mode'] : 'karma';
 
 		return $valid;
 	}
@@ -122,7 +146,7 @@ class HMN_Comment_Popularity_Admin {
 
 		if ( is_multisite() ) {
 			$blog_id = get_current_blog_id();
-			$prefs = get_blog_option( $blog_id, 'comment_popularity_prefs', array( 'default_expert_karma' => 0 ) );
+			$prefs   = get_blog_option( $blog_id, 'comment_popularity_prefs', array( 'default_expert_karma' => 0 ) );
 		} else {
 			$prefs = get_option( 'comment_popularity_prefs', array( 'default_expert_karma' => 0 ) );
 		}
@@ -176,7 +200,7 @@ class HMN_Comment_Popularity_Admin {
 
 		</table>
 
-	<?php
+		<?php
 	}
 
 	/**
@@ -188,10 +212,12 @@ class HMN_Comment_Popularity_Admin {
 	 */
 	public function add_comment_columns( $columns ) {
 
-		return array_merge( $columns, array(
-			'comment_karma' => __( 'Weight', 'comment-popularity' ),
-		) );
-
+		return array_merge(
+			$columns,
+			array(
+				'comment_karma' => __( 'Weight', 'comment-popularity' ),
+			)
+		);
 	}
 
 	/**
@@ -220,10 +246,12 @@ class HMN_Comment_Popularity_Admin {
 	 */
 	public function add_users_columns( $columns ) {
 
-		return array_merge( $columns, array(
-			'user_karma' => __( 'Karma', 'comment-popularity' )
-		) );
-
+		return array_merge(
+			$columns,
+			array(
+				'user_karma' => __( 'Karma', 'comment-popularity' ),
+			)
+		);
 	}
 
 	/**
@@ -268,7 +296,6 @@ class HMN_Comment_Popularity_Admin {
 		$columns['comment_karma'] = 'comment_karma';
 
 		return $columns;
-
 	}
 	/**
 	 * Saves the custom user meta data.
@@ -287,12 +314,10 @@ class HMN_Comment_Popularity_Admin {
 
 		$user_karma = absint( $_POST['hmn_user_karma'] );
 
-		$user_expert_status = (bool)$_POST['hmn_user_expert_status'];
+		$user_expert_status = (bool) $_POST['hmn_user_expert_status'];
 
 		update_user_option( $user_id, 'hmn_user_karma', $user_karma );
 
 		update_user_option( $user_id, 'hmn_user_expert_status', $user_expert_status );
-
 	}
-
 }
