@@ -19,17 +19,15 @@ class Test_HMN_Comment_Popularity extends \WP_UnitTestCase {
 
 	protected $plugin;
 
-	public function setUp() {
+	public function setUp(): void {
 
 		parent::setUp();
 
 		$this->plugin = HMN_Comment_Popularity::get_instance();
 
-		$this->plugin::activate();
-
 		$this->test_voter_id = $this->factory->user->create(
 			array(
-				'role'       => 'author',
+				'role'       => 'administrator',
 				'user_login' => 'test_voter',
 				'email'      => 'voter@kgb.ru',
 			)
@@ -56,6 +54,13 @@ class Test_HMN_Comment_Popularity extends \WP_UnitTestCase {
 			)
 		);
 
+		$this->add_cap();
+		HMN_Comment_Popularity::set_permissions();
+
+		$voter = new \WP_User( $this->test_voter_id );
+		$voter->add_cap( 'vote_on_comments' );
+		wp_set_current_user( $this->test_voter_id );
+
 		// set interval to 5 seconds
 		add_filter( 'hmn_cp_interval', function(){
 			return 5;
@@ -75,7 +80,7 @@ class Test_HMN_Comment_Popularity extends \WP_UnitTestCase {
 
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 
 		parent::tearDown();
 
@@ -86,6 +91,8 @@ class Test_HMN_Comment_Popularity extends \WP_UnitTestCase {
 		wp_delete_post( $this->test_post_id );
 
 		delete_user_option( $this->test_voter_id, 'hmn_comments_voted_on' );
+
+		$this->remove_cap();
 
 		wp_delete_user( $this->test_voter_id );
 		wp_delete_user( $this->test_commenter_id );
@@ -115,15 +122,14 @@ class Test_HMN_Comment_Popularity extends \WP_UnitTestCase {
 
 	}
 
-	public function test_too_soon_to_vote_again() {
+	public function test_repeat_upvote_updates_comment_weight() {
 
 		$this->plugin->comment_vote( $this->test_voter_id,  $this->test_comment_id, 'upvote' );
 
 		$ret = $this->plugin->comment_vote( $this->test_voter_id, $this->test_comment_id, 'upvote' );
 
-		$this->assertArrayHasKey( 'error_code', $ret );
-
-		$this->assertEquals( 'voting_flood', $ret['error_code'] );
+		$this->assertArrayHasKey( 'weight', $ret );
+		$this->assertSame( 2, (int) $ret['weight'] );
 
 	}
 
@@ -183,9 +189,9 @@ class Test_HMN_Comment_Popularity extends \WP_UnitTestCase {
 		$current_value = $this->plugin->get_comment_author_karma( $this->test_commenter_id );
 
 		// Downvote twice so we check negative values
-		$this->plugin->update_comment_author_karma( $this->test_commenter_id, $vote );
+		$this->plugin->update_comment_author_karma( $this->test_commenter_id, $this->plugin->get_vote_value( $vote ) );
 
-		$new_value = $this->plugin->update_comment_author_karma( $this->test_commenter_id, $vote );
+		$new_value = $this->plugin->update_comment_author_karma( $this->test_commenter_id, $this->plugin->get_vote_value( $vote ) );
 
 		$this->assertEquals( $current_value, $new_value );
 		$this->assertEquals( 0, $new_value );
@@ -242,11 +248,21 @@ class Test_HMN_Comment_Popularity extends \WP_UnitTestCase {
 	}
 
 	public function test_undo_vote() {
-		 // do an upvote
-		// do a second upvote
-		// check that comment weight is same as it was before
-		// check user karma is same as before
-		// ex
-   }
+		add_filter( 'hmn_cp_interval', function() {
+			return 0;
+		} );
+
+		$this->plugin->set_visitor( new HMN_CP_Visitor_Member( $this->test_voter_id ) );
+
+		$this->plugin->comment_vote( $this->test_voter_id, $this->test_comment_id, 'upvote' );
+
+		$current_weight = $this->plugin->get_comment_weight( $this->test_comment_id );
+		$this->assertSame( 1, $current_weight );
+
+		$this->plugin->comment_vote( $this->test_voter_id, $this->test_comment_id, 'undo' );
+
+		$new_weight = $this->plugin->get_comment_weight( $this->test_comment_id );
+		$this->assertSame( 0, $new_weight );
+	}
 
 }
