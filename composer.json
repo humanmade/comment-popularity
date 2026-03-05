@@ -6,7 +6,10 @@
 	"homepage"   : "https://github.com/humanmade/comment-popularity",
 	"license"    : "GPL-2.0+",
 	"config": {
-		"vendor-dir": "inc/lib"
+		"vendor-dir": "inc/lib",
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
 	},
 	"authors"          : [
 		{
@@ -24,6 +27,15 @@
 		"twig/twig": "2.*"
 	},
 	"require-dev": {
-		"squizlabs/php_codesniffer": "*"
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+		"phpunit/phpunit": "^9.6",
+		"squizlabs/php_codesniffer": "^3.10",
+		"wp-coding-standards/wpcs": "^3.0",
+		"yoast/phpunit-polyfills": "^2.0"
+	},
+	"scripts": {
+		"lint:phpcs": "php -d memory_limit=1G ./inc/lib/bin/phpcs --standard=WordPress --extensions=php comment-popularity.php admin inc uninstall.php",
+		"test": "./inc/lib/bin/phpunit --configuration phpunit.xml",
+		"test:setup": "bash bin/install-wp-tests.sh wp_tests root root 127.0.0.1:3306 latest"
 	}
 }
